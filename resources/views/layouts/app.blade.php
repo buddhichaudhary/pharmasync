@@ -24,9 +24,25 @@
         <div class="collapse navbar-collapse" id="nav">
             <ul class="navbar-nav me-auto ms-md-3 gap-md-1">
                 <li class="nav-item"><a class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}"><i class="bi bi-grid-1x2 me-1"></i>Dashboard</a></li>
-                @if (auth()->user()->isAdmin())
+                @php $u = auth()->user(); @endphp
+                @if ($u->hasPermission('users.manage'))
                     <li class="nav-item"><a class="nav-link {{ request()->routeIs('users.*') ? 'active' : '' }}" href="{{ route('users.index') }}"><i class="bi bi-people me-1"></i>Users</a></li>
+                    <li class="nav-item"><a class="nav-link {{ request()->routeIs('roles.*') ? 'active' : '' }}" href="{{ route('roles.index') }}"><i class="bi bi-shield-lock me-1"></i>Roles</a></li>
+                @endif
+                @if ($u->hasPermission('pharmacies.manage'))
                     <li class="nav-item"><a class="nav-link {{ request()->routeIs('pharmacies.*') ? 'active' : '' }}" href="{{ route('pharmacies.index') }}"><i class="bi bi-shop me-1"></i>Pharmacies</a></li>
+                @endif
+                @if ($u->hasPermission('medicines.manage'))
+                    <li class="nav-item"><a class="nav-link {{ request()->routeIs('medicines.*') ? 'active' : '' }}" href="{{ route('medicines.index') }}"><i class="bi bi-capsule me-1"></i>Medicines</a></li>
+                @endif
+                @if ($u->hasPermission('suppliers.manage'))
+                    <li class="nav-item"><a class="nav-link {{ request()->routeIs('suppliers.*') ? 'active' : '' }}" href="{{ route('suppliers.index') }}"><i class="bi bi-truck me-1"></i>Suppliers</a></li>
+                @endif
+                @if ($u->hasPermission('stock.manage'))
+                    <li class="nav-item"><a class="nav-link {{ request()->routeIs('stock.*') ? 'active' : '' }}" href="{{ route('stock.index') }}"><i class="bi bi-boxes me-1"></i>Inventory</a></li>
+                @endif
+                @if ($u->hasPermission('purchases.manage'))
+                    <li class="nav-item"><a class="nav-link {{ request()->routeIs('purchases.*') ? 'active' : '' }}" href="{{ route('purchases.index') }}"><i class="bi bi-cart-plus me-1"></i>Purchases</a></li>
                 @endif
             </ul>
             <span class="user-pill me-md-3 my-2 my-md-0 d-inline-block"><i class="bi bi-person-circle me-1"></i>{{ auth()->user()->full_name }} &middot; {{ ucfirst(auth()->user()->role) }}</span>

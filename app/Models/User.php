@@ -54,6 +54,34 @@ class User extends Authenticatable
         return $this->status === 'active';
     }
 
+    /** RBAC: does this user's role have the permission listed in config/rbac.php? */
+    public function hasPermission(string $permission): bool
+    {
+        $roles = (config('rbac.permissions', [])[$permission] ?? [])[1] ?? [];
+
+        return in_array($this->role, $roles, true);
+    }
+
+    /**
+     * Which pharmacy does this user work on?
+     * Non-admin: always their own (the request value is ignored, so it cannot be tampered with).
+     * Admin: the requested pharmacy if it exists, otherwise the first pharmacy.
+     */
+    public function resolvePharmacyId(?int $requested = null): ?int
+    {
+        if (!$this->isAdmin()) {
+            return $this->pharmacy_id === null ? null : (int) $this->pharmacy_id;
+        }
+
+        if ($requested !== null && Pharmacy::whereKey($requested)->exists()) {
+            return $requested;
+        }
+
+        $first = Pharmacy::orderBy('name')->value('pharmacy_id');
+
+        return $first === null ? null : (int) $first;
+    }
+
     /** Admin sees every pharmacy; other roles only their own (BR-09). */
     public function canAccessPharmacy(int $pharmacyId): bool
     {

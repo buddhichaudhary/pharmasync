@@ -237,6 +237,8 @@ class PharmaSyncTest extends TestCase
 
         $user->update(['status' => 'inactive']);
 
+        $this->app['auth']->forgetGuards();
+
         $this->get('/dashboard')->assertRedirect('/login');
         $this->assertGuest();
     }

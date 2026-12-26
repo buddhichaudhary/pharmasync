@@ -10,6 +10,13 @@
     </div>
 </section>
 
+@if ($lowStock > 0)
+    <div class="alert alert-warning d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-exclamation-triangle me-1"></i><strong>{{ $lowStock }}</strong> low-stock {{ $lowStock === 1 ? 'alert' : 'alerts' }}.</span>
+        <a class="btn btn-sm btn-warning" href="{{ route('stock.index', ['filter' => 'low']) }}">View</a>
+    </div>
+@endif
+
 <div class="row g-4">
     @foreach ($tiles as [$icon, $name, $desc, $route, $color])
         <div class="col-sm-6 col-lg-4">
