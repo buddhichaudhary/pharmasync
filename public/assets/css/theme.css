@@ -233,3 +233,119 @@ a.tile:hover { transform: translateY(-4px); box-shadow: 0 18px 38px rgba(13, 95,
     .hero-banner .hero-text { padding: 1.2rem; }
     .hero-banner::before { background: rgba(255, 255, 255, .8); }
 }
+
+/* ================= Week 3 UI polish ================= */
+
+/* Select arrow: keep room on the right so the text never touches the arrow. */
+.form-select { padding-right: 2.6rem; background-position: right .9rem center; }
+
+/* Pharmacy picker (Admin): label and dropdown in one tidy pill. */
+.pharmacy-picker {
+    display: inline-flex; align-items: center; gap: .7rem;
+    background: #fff; border-radius: 16px; box-shadow: var(--ps-shadow);
+    padding: .4rem .45rem .4rem 1rem;
+}
+.pharmacy-picker .picker-label { font-weight: 700; color: var(--ps-blue-700); white-space: nowrap; }
+.pharmacy-picker .form-select {
+    border: 0; background-color: var(--ps-blue-100); font-weight: 600; color: var(--ps-blue-900);
+    min-width: 210px; cursor: pointer; padding-top: .5rem; padding-bottom: .5rem;
+}
+.pharmacy-picker .form-select:focus { box-shadow: 0 0 0 .2rem rgba(30, 136, 229, .2); }
+
+/* Navbar: hover effects */
+.ps-navbar .nav-link { position: relative; white-space: nowrap; transition: background .2s ease, transform .2s ease, color .2s ease; }
+.ps-navbar .nav-link i { display: inline-block; transition: transform .25s ease; }
+.ps-navbar .nav-link:hover { transform: translateY(-2px); background: rgba(255, 255, 255, .2); }
+.ps-navbar .nav-link:hover i { transform: scale(1.2) rotate(-6deg); }
+.ps-navbar .nav-link::after {
+    content: ""; position: absolute; left: 50%; bottom: 3px; width: 0; height: 2px;
+    border-radius: 2px; background: #fff; transform: translateX(-50%); transition: width .25s ease;
+}
+.ps-navbar .nav-link:hover::after, .ps-navbar .nav-link.active::after { width: 55%; }
+.ps-navbar .navbar-brand { transition: transform .2s ease; }
+.ps-navbar .navbar-brand:hover { transform: scale(1.03); }
+
+/* Navbar: short user chip (initials + role) */
+.user-chip {
+    display: inline-flex; align-items: center; gap: .5rem; white-space: nowrap; cursor: default;
+    color: #fff; background: rgba(255, 255, 255, .15);
+    padding: .22rem .85rem .22rem .25rem; border-radius: 999px; font-size: .9rem;
+    transition: background .2s ease, transform .2s ease;
+}
+.user-chip:hover { background: rgba(255, 255, 255, .26); transform: translateY(-2px); }
+.user-chip .avatar {
+    width: 30px; height: 30px; border-radius: 50%; object-fit: cover;
+    display: inline-grid; place-items: center;
+    background: #fff; color: var(--ps-blue-700); font-weight: 800; font-size: .68rem;
+}
+.user-chip .user-short { font-weight: 700; letter-spacing: .03em; }
+.user-chip .user-role { opacity: .85; font-weight: 500; }
+.user-chip .user-role::before { content: "\00B7"; margin-right: .5rem; }
+.btn-logout { transition: transform .2s ease, background .2s ease, color .2s ease; white-space: nowrap; }
+.btn-logout:hover { background: #fff; color: #d9363e; transform: translateY(-2px); }
+
+/* Autocomplete list (purchase form) */
+.ac { position: relative; }
+.ac-list {
+    position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 4px);
+    background: #fff; border-radius: 12px; box-shadow: 0 14px 34px rgba(11, 58, 107, .22);
+    max-height: 260px; overflow-y: auto; display: none;
+}
+.ac-list.open { display: block; }
+.ac-item { padding: .55rem .9rem; cursor: pointer; font-size: .92rem; }
+.ac-item small { color: var(--ps-muted); }
+.ac-item:hover, .ac-item.active { background: var(--ps-blue-100); }
+.ac-empty { padding: .6rem .9rem; color: var(--ps-muted); font-size: .9rem; }
+#live-results.loading { opacity: .55; transition: opacity .15s ease; }
+
+/* Dashboard photo */
+.hero-photo {
+    position: absolute; right: 2.2rem; bottom: 0; top: .8rem; z-index: 1;
+    display: flex; align-items: flex-end;
+}
+.hero-photo img {
+    height: 100%; max-height: 250px; width: auto; object-fit: contain;
+    filter: drop-shadow(0 12px 22px rgba(11, 58, 107, .3));
+}
+.hero-photo .photo-placeholder {
+    width: 150px; height: 150px; margin-bottom: 1.4rem; border-radius: 50%;
+    display: grid; place-items: center; font-size: 2.6rem; font-weight: 800; color: #fff;
+    background: linear-gradient(135deg, var(--ps-blue-700), var(--ps-blue-300));
+    box-shadow: 0 14px 30px rgba(13, 95, 168, .35);
+}
+.photo-form { position: absolute; right: 1.2rem; bottom: .8rem; z-index: 2; }
+.photo-btn { cursor: pointer; box-shadow: 0 6px 16px rgba(11, 58, 107, .2); }
+@media (max-width: 767.98px) {
+    .hero-photo { opacity: .35; right: .5rem; }
+    .hero-banner::before { background: rgba(255, 255, 255, .8); }
+}
+
+/* Compact top bar: fits a 1280px screen at 100% zoom without sideways scrolling */
+html, body { overflow-x: hidden; }
+.ps-navbar > .container { max-width: 1320px; }
+.ps-navbar .nav-link { padding: .45rem .6rem !important; font-size: .93rem; }
+@media (min-width: 1200px) and (max-width: 1399.98px) {
+    .ps-navbar .nav-link i { display: none; }
+}
+
+/* Users: round photos */
+.avatar-lg, .avatar-sm {
+    display: inline-grid; place-items: center; flex: none; border-radius: 50%; object-fit: cover; object-position: center 20%;
+    background: var(--ps-blue-100); color: var(--ps-blue-700); font-weight: 800;
+}
+.avatar-lg { width: 64px; height: 64px; font-size: 1.3rem; }
+.avatar-sm { width: 38px; height: 38px; font-size: .8rem; }
+.user-chip img.avatar { object-position: center 20%; }
+
+/* Search / Filter button: same blue as the other buttons, a little darker on hover */
+.btn-primary.btn-search:hover,
+.btn-primary.btn-search:focus-visible { filter: brightness(.82); transform: translateY(-1px); box-shadow: 0 10px 20px rgba(13, 95, 168, .35); }
+.btn-primary.btn-search:active { filter: brightness(.7); transform: none; }
+
+/* All blue buttons darker on hover */
+.btn-primary:hover, .btn-primary:focus-visible { filter: brightness(.82); transform: translateY(-1px); box-shadow: 0 10px 20px rgba(13, 95, 168, .35); }
+.btn-primary:active { filter: brightness(.7); transform: none; }
+.btn-outline-primary:hover, .btn-outline-primary:focus-visible {
+    --bs-btn-hover-bg: var(--ps-blue-700); --bs-btn-hover-border-color: var(--ps-blue-700); --bs-btn-hover-color: #fff;
+}
+.btn-outline-primary:active { --bs-btn-active-bg: var(--ps-blue-900); --bs-btn-active-border-color: var(--ps-blue-900); }

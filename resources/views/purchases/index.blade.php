@@ -5,7 +5,7 @@
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h1 class="h3 mb-0">Purchases</h1>
     <div>
-        <a class="btn btn-outline-primary" href="{{ route('stock.index', ['pharmacy_id' => $pharmacyId]) }}">Stock</a>
+        <a class="btn btn-primary" href="{{ route('stock.index', ['pharmacy_id' => $pharmacyId]) }}">Stock</a>
         <a class="btn btn-primary" href="{{ route('purchases.create', ['pharmacy_id' => $pharmacyId]) }}">Record purchase</a>
     </div>
 </div>

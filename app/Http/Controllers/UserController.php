@@ -29,7 +29,7 @@ class UserController extends Controller
     {
         $data = $request->validated();
 
-        User::create([
+        $user = User::create([
             'username'      => trim($data['username']),
             'full_name'     => trim($data['full_name']),
             'role'          => $data['role'],
@@ -37,6 +37,11 @@ class UserController extends Controller
             'password_hash' => $data['password'],   // hashed by the model cast
             'status'        => 'active',
         ]);
+
+        // photo (create)
+        if ($request->hasFile('photo')) {
+            $user->storePhoto($request->file('photo'));
+        }
 
         return redirect()->route('users.index')->with('success', 'User created.');
     }
@@ -64,6 +69,14 @@ class UserController extends Controller
             $user->password_hash = $data['password'];   // only when a new password was typed
         }
         $user->save();
+
+        // photo (update)
+        if ($request->boolean('remove_photo')) {
+            $user->removePhoto();
+        }
+        if ($request->hasFile('photo')) {
+            $user->storePhoto($request->file('photo'));
+        }
 
         return redirect()->route('users.index')->with('success', 'User updated.');
     }

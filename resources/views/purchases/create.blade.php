@@ -6,6 +6,7 @@
 @if ($errors->any())
     <div class="alert alert-danger"><ul class="mb-0">@foreach ($errors->all() as $m)<li>{{ $m }}</li>@endforeach</ul></div>
 @endif
+@php $labels = $medicines->mapWithKeys(fn ($m) => [$m->medicine_id => trim($m->name.' '.$m->strength.' ('.$m->dosage_form.')')])->all(); @endphp
 @php $oldItems = old('items', [['medicine_id' => '', 'batch_no' => '', 'quantity' => '', 'cost_price' => '', 'expiry_date' => '']]); @endphp
 <form method="post" action="{{ route('purchases.store') }}" class="card card-body shadow-sm" novalidate>
     @csrf
@@ -42,12 +43,12 @@
         @foreach ($oldItems as $i => $it)
             <tr>
                 <td>
-                    <select class="form-select" name="items[{{ $i }}][medicine_id]" required>
-                        <option value="">Choose...</option>
-                        @foreach ($medicines as $m)
-                            <option value="{{ $m->medicine_id }}" @selected(($it['medicine_id'] ?? '') == $m->medicine_id)>{{ $m->name }} {{ $m->strength }} ({{ $m->dosage_form }})</option>
-                        @endforeach
-                    </select>
+                    <div class="ac">
+                        <input type="text" class="form-control ac-input" placeholder="Type medicine name..." autocomplete="off"
+                               value="{{ ! empty($it['medicine_id']) && isset($labels[$it['medicine_id']]) ? $labels[$it['medicine_id']] : '' }}">
+                        <input type="hidden" class="ac-id" name="items[{{ $i }}][medicine_id]" value="{{ $it['medicine_id'] ?? '' }}">
+                        <div class="ac-list"></div>
+                    </div>
                 </td>
                 <td><input class="form-control" name="items[{{ $i }}][batch_no]" value="{{ $it['batch_no'] ?? '' }}" required></td>
                 <td><input class="form-control" type="number" min="1" name="items[{{ $i }}][quantity]" value="{{ $it['quantity'] ?? '' }}" required></td>
@@ -70,18 +71,101 @@
 (function () {
     var body = document.querySelector('#items tbody');
     var next = body.rows.length;
+    var searchUrl = @json(route('purchases.medicines'));
+
+    // ---- add / remove lines ----
     document.getElementById('add-row').addEventListener('click', function () {
         var row = body.rows[0].cloneNode(true);
-        row.querySelectorAll('input, select').forEach(function (el) {
-            el.name = el.name.replace(/items\[\d+\]/, 'items[' + next + ']');
+        row.querySelectorAll('input').forEach(function (el) {
+            if (el.name) { el.name = el.name.replace(/items\[\d+\]/, 'items[' + next + ']'); }
             el.value = '';
         });
+        row.querySelector('.ac-list').innerHTML = '';
+        row.querySelector('.ac-list').classList.remove('open');
         next++;
         body.appendChild(row);
     });
     body.addEventListener('click', function (e) {
         if (e.target.classList.contains('remove-row') && body.rows.length > 1) {
             e.target.closest('tr').remove();
+        }
+    });
+
+    // ---- medicine autocomplete: suggestions appear while typing ----
+    var timer = null, controller = null;
+
+    function render(box, items) {
+        box.innerHTML = '';
+        if (!items.length) {
+            var none = document.createElement('div');
+            none.className = 'ac-empty';
+            none.textContent = 'No medicine found';
+            box.appendChild(none);
+        }
+        items.forEach(function (m) {
+            var d = document.createElement('div');
+            d.className = 'ac-item';
+            d.textContent = m.label;           // textContent, so a name can never inject HTML
+            d.dataset.id = m.id;
+            box.appendChild(d);
+        });
+        box.classList.add('open');
+    }
+
+    function search(wrap) {
+        var q = wrap.querySelector('.ac-input').value.trim();
+        if (controller) { controller.abort(); }
+        controller = new AbortController();
+        fetch(searchUrl + '?q=' + encodeURIComponent(q), {
+            headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+            credentials: 'same-origin', signal: controller.signal
+        }).then(function (r) { return r.json(); })
+          .then(function (items) { render(wrap.querySelector('.ac-list'), items); })
+          .catch(function () {});
+    }
+
+    function choose(wrap, item) {
+        wrap.querySelector('.ac-input').value = item.textContent;
+        wrap.querySelector('.ac-id').value = item.dataset.id;
+        wrap.querySelector('.ac-list').classList.remove('open');
+    }
+
+    body.addEventListener('input', function (e) {
+        if (!e.target.classList.contains('ac-input')) { return; }
+        var wrap = e.target.closest('.ac');
+        wrap.querySelector('.ac-id').value = '';      // typing again clears the earlier choice
+        clearTimeout(timer);
+        timer = setTimeout(function () { search(wrap); }, 200);
+    });
+    body.addEventListener('focusin', function (e) {
+        if (e.target.classList.contains('ac-input')) { search(e.target.closest('.ac')); }
+    });
+    body.addEventListener('mousedown', function (e) {
+        var item = e.target.closest('.ac-item');
+        if (item) { e.preventDefault(); choose(item.closest('.ac'), item); }
+    });
+    body.addEventListener('keydown', function (e) {
+        if (!e.target.classList.contains('ac-input')) { return; }
+        var wrap = e.target.closest('.ac'), list = wrap.querySelector('.ac-list');
+        var items = Array.prototype.slice.call(list.querySelectorAll('.ac-item'));
+        var cur = items.findIndex(function (x) { return x.classList.contains('active'); });
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            if (!items.length) { return; }
+            if (cur >= 0) { items[cur].classList.remove('active'); }
+            cur = e.key === 'ArrowDown' ? (cur + 1) % items.length : (cur - 1 + items.length) % items.length;
+            items[cur].classList.add('active');
+            items[cur].scrollIntoView({ block: 'nearest' });
+        } else if (e.key === 'Enter' && list.classList.contains('open') && items.length) {
+            e.preventDefault();
+            choose(wrap, items[cur >= 0 ? cur : 0]);
+        } else if (e.key === 'Escape') {
+            list.classList.remove('open');
+        }
+    });
+    document.addEventListener('click', function (e) {
+        if (!e.target.closest('.ac')) {
+            document.querySelectorAll('.ac-list.open').forEach(function (l) { l.classList.remove('open'); });
         }
     });
 })();

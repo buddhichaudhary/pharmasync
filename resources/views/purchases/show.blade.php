@@ -4,7 +4,7 @@
 @section('content')
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h1 class="h3 mb-0">Purchase #{{ $purchase->purchase_id }}</h1>
-    <a class="btn btn-outline-primary" href="{{ route('purchases.index', ['pharmacy_id' => $purchase->pharmacy_id]) }}">Back</a>
+    <a class="btn btn-primary" href="{{ route('purchases.index', ['pharmacy_id' => $purchase->pharmacy_id]) }}">Back</a>
 </div>
 <p class="text-muted">{{ $purchase->pharmacy->name }} &middot; {{ $purchase->supplier->name }} &middot; {{ $purchase->purchase_date->format('Y-m-d') }}</p>
 <div class="table-responsive">

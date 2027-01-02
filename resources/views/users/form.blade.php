@@ -7,7 +7,7 @@
 @if ($errors->any())
     <div class="alert alert-danger"><ul class="mb-0">@foreach ($errors->all() as $m)<li>{{ $m }}</li>@endforeach</ul></div>
 @endif
-<form method="post" action="{{ $editing ? route('users.update', $user) : route('users.store') }}" class="card card-body shadow-sm" style="max-width: 560px" novalidate>
+<form method="post" action="{{ $editing ? route('users.update', $user) : route('users.store') }}" enctype="multipart/form-data" class="card card-body shadow-sm" style="max-width: 560px" novalidate>
     @csrf
     @if ($editing) @method('PUT') @endif
     <div class="mb-3">
@@ -34,6 +34,23 @@
                 <option value="{{ $p->pharmacy_id }}" @selected((string) old('pharmacy_id', $user->pharmacy_id) === (string) $p->pharmacy_id)>{{ $p->name }}</option>
             @endforeach
         </select>
+    </div>
+    <div class="mb-3">
+        <label class="form-label" for="photo">Photo <small class="text-muted">(optional: PNG, JPG or WebP, max 2 MB)</small></label>
+        <div class="d-flex align-items-center gap-3">
+            @if ($editing && $user->photoUrl())
+                <img class="avatar-lg" src="{{ $user->photoUrl() }}" alt="">
+            @else
+                <span class="avatar-lg">{{ $editing ? $user->initials() : '?' }}</span>
+            @endif
+            <input class="form-control" type="file" id="photo" name="photo" accept="image/png,image/jpeg,image/webp">
+        </div>
+        @if ($editing && $user->photoUrl())
+            <div class="form-check mt-2">
+                <input class="form-check-input" type="checkbox" id="remove_photo" name="remove_photo" value="1">
+                <label class="form-check-label" for="remove_photo">Remove the current photo</label>
+            </div>
+        @endif
     </div>
     <div class="mb-3">
         <label class="form-label" for="password">Password @if ($editing)<small class="text-muted">(leave empty to keep the current one)</small>@endif</label>

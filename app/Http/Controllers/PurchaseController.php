@@ -8,6 +8,7 @@ use App\Models\Pharmacy;
 use App\Models\Purchase;
 use App\Models\StockBatch;
 use App\Models\Supplier;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -39,6 +40,17 @@ class PurchaseController extends Controller
             'suppliers' => Supplier::orderBy('name')->get(),
             'medicines' => Medicine::where('is_active', true)->orderBy('name')->get(),
         ]);
+    }
+
+    /** Autocomplete for the purchase form: active medicines whose name or generic name contains the typed letters. */
+    public function medicines(Request $request): JsonResponse
+    {
+        $rows = Medicine::where('is_active', true)->search($request->query('q'))->orderBy('name')->limit(10)->get();
+
+        return response()->json($rows->map(fn (Medicine $m) => [
+            'id'    => $m->medicine_id,
+            'label' => trim($m->name.' '.$m->strength.' ('.$m->dosage_form.')'),
+        ])->values());
     }
 
     public function store(PurchaseRequest $request): RedirectResponse

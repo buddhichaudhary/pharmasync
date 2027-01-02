@@ -25,6 +25,9 @@ class UserRequest extends FormRequest
             'role'        => ['required', Rule::in(User::ROLES)],
             'pharmacy_id' => [Rule::requiredIf(fn () => $this->input('role') !== 'admin'), 'nullable', 'integer', 'exists:pharmacies,pharmacy_id'],
             'password'    => [$editing ? 'nullable' : 'required', 'string', 'min:8'],
+            // Only real raster images. SVG is not allowed because it can carry scripts.
+            'photo'        => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:2048'],
+            'remove_photo' => ['nullable', 'boolean'],
         ];
     }
 
@@ -35,6 +38,9 @@ class UserRequest extends FormRequest
             'username.unique'      => 'This username is already taken.',
             'pharmacy_id.required' => 'Pharmacist and Cashier must be assigned to a pharmacy.',
             'password.min'         => 'Password must be at least 8 characters.',
+            'photo.image'          => 'The photo must be an image.',
+            'photo.mimes'          => 'The photo must be a PNG, JPG or WebP file.',
+            'photo.max'            => 'The photo must not be larger than 2 MB.',
         ];
     }
 }

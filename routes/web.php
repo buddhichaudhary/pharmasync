@@ -47,6 +47,7 @@ Route::middleware(['auth', 'active'])->group(function () {
 
     // Aim 2: purchases and stock.
     Route::middleware('permission:purchases.manage')->group(function () {
+        Route::get('purchases/medicines', [PurchaseController::class, 'medicines'])->name('purchases.medicines');   // autocomplete
         Route::resource('purchases', PurchaseController::class)->only(['index', 'create', 'store', 'show']);
     });
 
