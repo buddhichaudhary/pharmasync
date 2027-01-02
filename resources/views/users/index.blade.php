@@ -8,10 +8,17 @@
 </div>
 <div class="table-responsive">
 <table class="table table-striped bg-white align-middle">
-    <thead><tr><th>Username</th><th>Full name</th><th>Role</th><th>Pharmacy</th><th>Status</th><th></th></tr></thead>
+    <thead><tr><th></th><th>Username</th><th>Full name</th><th>Role</th><th>Pharmacy</th><th>Status</th><th></th></tr></thead>
     <tbody>
     @foreach ($users as $row)
         <tr>
+            <td style="width: 56px">
+                @if ($row->photoUrl())
+                    <img class="avatar-sm" src="{{ $row->photoUrl() }}" alt="">
+                @else
+                    <span class="avatar-sm">{{ $row->initials() }}</span>
+                @endif
+            </td>
             <td>{{ $row->username }}</td>
             <td>{{ $row->full_name }}</td>
             <td>{{ ucfirst($row->role) }}</td>

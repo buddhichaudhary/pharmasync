@@ -13,7 +13,7 @@ class User extends Authenticatable
     protected $primaryKey = 'user_id';
     public $timestamps = false;
 
-    protected $fillable = ['pharmacy_id', 'username', 'password_hash', 'full_name', 'role', 'status'];
+    protected $fillable = ['pharmacy_id', 'username', 'password_hash', 'full_name', 'role', 'status', 'photo'];
     protected $hidden = ['password_hash'];
 
     /** 'hashed' = Laravel runs Hash::make() when the value is set, so plain text is never stored. */
@@ -42,6 +42,47 @@ class User extends Authenticatable
     public function pharmacy(): BelongsTo
     {
         return $this->belongsTo(Pharmacy::class, 'pharmacy_id', 'pharmacy_id');
+    }
+
+    /** Short name for the top bar: first letters of up to 3 words, e.g. "Buddhi Kumar Chaudhary" becomes "BKC". */
+    public function initials(): string
+    {
+        $out = '';
+        foreach (array_slice(preg_split('/\s+/', trim((string) $this->full_name)), 0, 3) as $word) {
+            $out .= mb_strtoupper(mb_substr($word, 0, 1));
+        }
+
+        return $out;
+    }
+
+    /** Save an uploaded photo for this user and delete the previous file. Only the file name goes in the database. */
+    public function storePhoto(\Illuminate\Http\UploadedFile $file): void
+    {
+        $folder = public_path('uploads/avatars');
+        if (! is_dir($folder)) {
+            mkdir($folder, 0755, true);
+        }
+
+        $name = 'u'.$this->user_id.'-'.\Illuminate\Support\Str::random(10).'.'.$file->extension();   // our own name, never the uploaded one
+        $file->move($folder, $name);
+
+        $this->removePhoto();
+        $this->update(['photo' => $name]);
+    }
+
+    /** Delete the photo file and clear the column. */
+    public function removePhoto(): void
+    {
+        if ($this->photo) {
+            @unlink(public_path('uploads/avatars/'.basename($this->photo)));
+            $this->update(['photo' => null]);
+        }
+    }
+
+    /** Web address of the profile photo, or null when the user has not added one. */
+    public function photoUrl(): ?string
+    {
+        return $this->photo ? asset('uploads/avatars/'.$this->photo) : null;
     }
 
     public function isAdmin(): bool

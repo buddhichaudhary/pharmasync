@@ -13,7 +13,7 @@
 </head>
 <body class="@yield('bodyClass', 'app-bg')">
 @auth
-<nav class="navbar navbar-expand-md navbar-dark ps-navbar mb-4">
+<nav class="navbar navbar-expand-xl navbar-dark ps-navbar mb-4">
     <div class="container">
         <a class="navbar-brand" href="{{ route('dashboard') }}">
             <span class="brand-mark"><i class="bi bi-capsule-pill"></i></span> PharmaSync
@@ -22,7 +22,7 @@
             <span class="navbar-toggler-icon"></span>
         </button>
         <div class="collapse navbar-collapse" id="nav">
-            <ul class="navbar-nav me-auto ms-md-3 gap-md-1">
+            <ul class="navbar-nav me-auto ms-xl-3 gap-xl-1">
                 <li class="nav-item"><a class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}"><i class="bi bi-grid-1x2 me-1"></i>Dashboard</a></li>
                 @php $u = auth()->user(); @endphp
                 @if ($u->hasPermission('users.manage'))
@@ -45,10 +45,17 @@
                     <li class="nav-item"><a class="nav-link {{ request()->routeIs('purchases.*') ? 'active' : '' }}" href="{{ route('purchases.index') }}"><i class="bi bi-cart-plus me-1"></i>Purchases</a></li>
                 @endif
             </ul>
-            <span class="user-pill me-md-3 my-2 my-md-0 d-inline-block"><i class="bi bi-person-circle me-1"></i>{{ auth()->user()->full_name }} &middot; {{ ucfirst(auth()->user()->role) }}</span>
+            <span class="user-chip me-xl-3 my-2 my-xl-0" title="{{ $u->full_name }} ({{ ucfirst($u->role) }})">
+                @if ($u->photoUrl())
+                    <img class="avatar" src="{{ $u->photoUrl() }}" alt="">
+                @else
+                    <span class="avatar">{{ $u->initials() }}</span>
+                @endif
+                <span class="user-short">{{ $u->initials() }}</span><span class="user-role">{{ ucfirst($u->role) }}</span>
+            </span>
             <form method="post" action="{{ route('logout') }}" class="d-inline">
                 @csrf
-                <button class="btn btn-light btn-sm" type="submit"><i class="bi bi-box-arrow-right me-1"></i>Log out</button>
+                <button class="btn btn-light btn-sm btn-logout" type="submit"><i class="bi bi-box-arrow-right me-1"></i>Log out</button>
             </form>
         </div>
     </div>
@@ -66,5 +73,6 @@
     @yield('content')
 </main>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ asset('assets/js/live-search.js') }}"></script>
 </body>
 </html>
